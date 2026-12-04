@@ -1,0 +1,25 @@
+{
+  "name": "ever-connect-example-app-connect",
+  "version": "1.0.0",
+  "description": "A minimal App that connects to Ever Platform with the Ever Connect SDK: redeem the App's connect code, then send heartbeats.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "connect": "node src/main.ts connect",
+    "heartbeat": "node src/main.ts heartbeat",
+    "status": "node src/main.ts status",
+    "start": "node src/main.ts run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ever-co/connect-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "ever-mock-platform": "workspace:*"
+  }
+}

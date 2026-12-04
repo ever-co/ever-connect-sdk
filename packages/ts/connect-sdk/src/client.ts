@@ -79,8 +79,11 @@ export interface LinkMembershipsReadOptions {
 export interface EverPlatformClientOptions {
   /** `EVER_PLATFORM_API_URL`: https, or http on a local host only. */
   readonly baseUrl: string;
-  /** Names the product in the `User-Agent`. */
-  readonly userAgentProduct: { readonly product: Product; readonly version: string };
+  /**
+   * Names the product in the `User-Agent`: one of the products, or, for an App, the product it
+   * redeemed its connect code for (`app:<app id>`).
+   */
+  readonly userAgentProduct: { readonly product: Product | AppProduct; readonly version: string };
   /** The connect key (never the statistics key). Needed for every call that uses the instance token. */
   readonly signer?: InstanceSigner;
   /** The Registry id the redeem answered; null before the first redeem. */
@@ -101,6 +104,14 @@ export interface EverPlatformClientOptions {
   readonly onWarning?: (message: string) => void;
   /** The environment `EVER_PLATFORM_ROOT_KEYS_FILE` is read from (default `process.env`). */
   readonly env?: Readonly<Record<string, string | undefined>>;
+}
+
+/** The product of an App that connects (`kind: app`): `app:` and the App's id. */
+export type AppProduct = `app:${string}`;
+
+/** Whether `product` is an App's product: `app:` and a canonical (upper case) ULID, as the platform stores it. */
+export function isAppProduct(product: unknown): product is AppProduct {
+  return typeof product === 'string' && /^app:[0-7][0-9A-HJKMNP-TV-Z]{25}$/.test(product);
 }
 
 /** The root keys a client trusts: the pinned ones, plus extra ones for a local base URL only. */
@@ -145,8 +156,8 @@ export function createEverPlatformClient(o: EverPlatformClientOptions) {
   const issuer = (local && o.issuer !== undefined ? originOf(o.issuer) : null) ?? base.origin;
   const rootKeys = resolveRootKeys({ baseUrl: o.baseUrl, rootKeys: o.rootKeys, env: o.env, onWarning: o.onWarning });
   const product = o.userAgentProduct;
-  if (!product || !CONSTANTS.products.includes(product.product) || !/^[\x21-\x7e]{1,64}$/.test(product.version))
-    throw new TypeError('userAgentProduct names a product and its version');
+  const named = !!product && (CONSTANTS.products.includes(product.product as Product) || isAppProduct(product.product));
+  if (!named || !/^[\x21-\x7e]{1,64}$/.test(product.version)) throw new TypeError('userAgentProduct names a product and its version');
   const userAgent = `ever-connect-sdk/${SDK_VERSION} (${product.product}/${product.version})`;
   const registryId = () => (o.registryInstanceId ? o.registryInstanceId() : null);
   const tokens = new InstanceTokens({

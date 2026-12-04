@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createEverPlatformClient,
   EgressRefusedError,
+  isAppProduct,
   makeNodeSigner,
   NotConnectedError,
   ProblemError,
@@ -188,6 +189,23 @@ describe('3. headers', () => {
     expect(usage?.headers['ever-link-id']).toBe(LINK);
     expect(await c.instances.entitlement(7)).toEqual({ notModified: true });
     expect(f.calls.at(-1)?.headers['if-none-match']).toBe('"7"');
+  });
+  it('an App names its own product (app:<app id>) in the User-Agent; anything else is refused before any I/O', async () => {
+    const f = platform();
+    await client(f, { userAgentProduct: { product: `app:${INSTANCE}`, version: '1.4.0' } }).instances.heartbeat({ version: '1.4.0' });
+    expect(f.calls.at(-1)?.headers['user-agent']).toBe(`ever-connect-sdk/${SDK_VERSION} (app:${INSTANCE}/1.4.0)`);
+    expect(isAppProduct(`app:${INSTANCE}`)).toBe(true);
+    for (const product of [
+      'app:',
+      `app:${INSTANCE.toLowerCase()}`,
+      `app:${INSTANCE}0`,
+      'app:81JNE7V9J03J6XQ2WN8H0Z88R5',
+      'app:01JNE7V9J03J6XQ2WN8H0Z88RU',
+      INSTANCE,
+      'apps',
+    ])
+      expect(() => client(f, { userAgentProduct: { product, version: '1.4.0' } }), product).toThrow(TypeError);
+    expect(f.calls.length).toBe(2);
   });
   it('a write without its Idempotency-Key is refused with zero calls', async () => {
     const f = platform();

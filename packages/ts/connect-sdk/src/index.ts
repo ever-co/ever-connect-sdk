@@ -11,6 +11,7 @@ export { CONSTANTS, FEED_EVENT_TYPES, INTEGRATIONS, SCHEMAS } from '@ever-co/con
 export type { ClientAssertionOptions, KeyRotationOptions } from './assertion';
 export { jwkThumbprint, signClientAssertion, signKeyRotation, subjectHash } from './assertion';
 export type {
+  AppProduct,
   CallInput,
   EverPlatformClient,
   EverPlatformClientOptions,
@@ -20,7 +21,7 @@ export type {
   RequestBody,
   ResponseBody,
 } from './client';
-export { createEverPlatformClient, resolveRootKeys } from './client';
+export { createEverPlatformClient, isAppProduct, resolveRootKeys } from './client';
 export { codes, scopeTable } from './codes';
 export type { CachedEntitlement, EntitlementStatus, VerifiedEntitlement, VerifyEntitlementOptions } from './entitlement';
 export { entitlementStatus, verifyEntitlement } from './entitlement';
