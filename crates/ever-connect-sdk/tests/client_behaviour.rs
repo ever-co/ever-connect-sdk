@@ -213,6 +213,45 @@ async fn credential_revoked_is_never_retried() {
     assert_eq!(server.calls().len(), 2);
 }
 
+/// An App names its own product (`app:<app id>`) in the `User-Agent`; any other name is refused
+/// before a request is made.
+#[tokio::test]
+async fn an_app_names_its_own_product_in_the_user_agent() {
+    let server = platform(|_| Reply::json(200, &json!({})));
+    let mut app = options(&server.url);
+    app.product = format!("app:{INSTANCE}");
+    app.product_version = "1.4.0".to_owned();
+    let client = EverPlatformClient::new(app).unwrap();
+    client
+        .heartbeat(&json!({"version": "1.4.0"}))
+        .await
+        .unwrap();
+    assert_eq!(
+        server.calls().last().unwrap().headers["user-agent"],
+        format!("ever-connect-sdk/{SDK_VERSION} (app:{INSTANCE}/1.4.0)")
+    );
+    for product in [
+        "app:".to_owned(),
+        format!("app:{}", INSTANCE.to_lowercase()),
+        format!("app:{INSTANCE}0"),
+        "app:81JNE7V9J03J6XQ2WN8H0Z88R5".to_owned(),
+        "app:01JNE7V9J03J6XQ2WN8H0Z88RU".to_owned(),
+        INSTANCE.to_owned(),
+        "apps".to_owned(),
+    ] {
+        let mut refused = options(&server.url);
+        refused.product = product.clone();
+        assert!(
+            matches!(
+                EverPlatformClient::new(refused),
+                Err(Error::InvalidOptions(_))
+            ),
+            "{product}"
+        );
+    }
+    assert_eq!(server.calls().len(), 2);
+}
+
 #[tokio::test]
 async fn headers_conditional_reads_and_link_ids() {
     let server = platform(|r| {

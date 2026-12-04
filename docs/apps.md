@@ -22,8 +22,9 @@ features.
 
 ## 2. Mint a connect code (organization owner or admin)
 
-An owner or admin of the organization that owns the App mints its code through the API (the app.ever.co page comes
-later):
+An owner or admin of the organization that owns the App mints its code on app.ever.co: **Apps**, the App's
+**Connect**. The dialog shows the code once (15 minutes, single use) with the App's id, and turns to "Connected" when the
+App has redeemed it. The same through the API:
 
 ```http
 POST /v1/orgs/{org}/connect-codes
@@ -95,7 +96,13 @@ the App over its event feed like any installation's; the App answers with a rece
 Disconnecting works as for any installation: the App's tokens stop working, its Ever ID client is turned off, and
 its people's links end. The App keeps its own data.
 
-## 9. Check what your App sends
+## 9. A reference App
+
+[`examples/app-connect`](../examples/app-connect) is a minimal App that redeems its code, keeps its connect key in a
+private state file and sends heartbeats, through the SDK client only. Its tests run it against the mock platform and,
+when you ask for it, against a real API, and check every answer against the contract.
+
+## 10. Check what your App sends
 
 Run the SDK's egress harness against your App to list every outbound call it makes; each call matches a row of
 *What an installation sends, and when*.

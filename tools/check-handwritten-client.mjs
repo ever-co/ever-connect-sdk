@@ -3,11 +3,11 @@
  * check-handwritten-client: only the generated client makes HTTP calls.
  *
  * Fails on `fetch(`, `new Request(`, `reqwest::` or a `/v1/` path literal in the code of the
- * packages and crates, outside the generated files and the exemptions written down in
+ * packages, crates and examples, outside the generated files and the exemptions written down in
  * tools/handwritten-client.allow.json (each with its reason). Comments are not code: a doc comment
  * may name an endpoint.
  *
- *   node tools/check-handwritten-client.mjs                 scan the packages and crates
+ *   node tools/check-handwritten-client.mjs                 scan the packages, crates and examples
  *   node tools/check-handwritten-client.mjs <file>...       scan these files only (the known-bad
  *                                                           fixture must fail)
  *   node tools/check-handwritten-client.mjs --self-test     the known-bad fixture fails, the tree passes
@@ -27,7 +27,7 @@ const GENERATED = [
   /^crates\/[^/]+\/src\/generated\//,
   /^crates\/ever-connect-sdk\/src\/client\/generated\.rs$/,
 ];
-const ROOTS = ['packages/ts', 'crates'];
+const ROOTS = ['packages/ts', 'crates', 'examples'];
 const SOURCE = /\/src\/.*\.(ts|mts|cts|rs)$/;
 const ALLOW_FILE = 'tools/handwritten-client.allow.json';
 const BAD_FIXTURE = 'tools/fixtures/handwritten-client.bad.ts';

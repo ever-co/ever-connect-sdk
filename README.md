@@ -10,7 +10,8 @@ place, in TypeScript and Rust:
 - the statistics report format ([docs/stats-schema.md](docs/stats-schema.md)), the integration
   definitions and their scopes ([docs/integrations.md](docs/integrations.md)), and the signed
   entitlement and key formats ([docs/entitlements.md](docs/entitlements.md));
-- connecting an App that is not one of the Ever products ([docs/apps.md](docs/apps.md));
+- connecting an App that is not one of the Ever products ([docs/apps.md](docs/apps.md)), with a minimal
+  reference App ([examples/app-connect](examples/app-connect));
 - fixtures every implementation must agree on, signed with TEST keys;
 - a mock of the Ever Platform API for product CI ([docs/mock-platform.md](docs/mock-platform.md));
 - an egress audit that proves a product makes no outbound call it should not, from its server
@@ -50,6 +51,7 @@ Pin the exact version in a product and depend on the packages rather than copyin
 | `packages/ts/connect-tools` | `@ever-co/connect-tools`: the dev-only `ever-mock-platform` and `ever-egress-audit` commands |
 | `crates/ever-connect-contracts` | the same contracts for Rust: generated types, embedded schemas, definitions and constants |
 | `crates/ever-connect-sdk` | the same for Rust, by feature: `client` (default), `entitlement`, `stats`, `lookup`, `usage`; without `client` it pulls no HTTP client |
+| `examples/app-connect` | a minimal App that connects with the SDK: redeem, state file, heartbeats; tested against the mock and, on request, a real API |
 | `tools/mock-platform` | the mock platform and its image |
 | `tools/egress-audit` | the egress audit and its self-test |
 | `tools/` | the generators and checks (`generate.mjs`, `sync-contract.mjs`, `split-integrations.mjs`, `fixtures/build-signed.mjs`, `check-schema-drift.mjs`, `check-public-safe.mjs`, `copy-draft.mjs`) and `conformance/run.mjs`, which replays non-destructive cases against a running Ever Platform API and the mock |

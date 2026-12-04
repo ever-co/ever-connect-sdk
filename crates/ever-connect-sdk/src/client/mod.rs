@@ -63,7 +63,8 @@ type RegistryId = Arc<dyn Fn() -> Option<String> + Send + Sync>;
 pub struct ClientOptions {
     /// `EVER_PLATFORM_API_URL`: https, or http on a local host only.
     pub base_url: String,
-    /// The product code (`gauzy`, `works`, …) for the `User-Agent`.
+    /// The product code (`gauzy`, `works`, …) for the `User-Agent`; for an App, the product it
+    /// redeemed its connect code for (`app:<app id>`).
     pub product: String,
     /// The product version for the `User-Agent`.
     pub product_version: String,
@@ -286,6 +287,14 @@ fn printable(text: &str, max: usize) -> bool {
     !text.is_empty() && text.len() <= max && text.bytes().all(|b| (0x21..=0x7e).contains(&b))
 }
 
+/// Whether `product` is an App's product: `app:` and a canonical (upper case) ULID, as the
+/// platform stores it (its first character at most `7`, so it fits 128 bits).
+fn is_app_product(product: &str) -> bool {
+    product
+        .strip_prefix("app:")
+        .is_some_and(|id| is_ulid(id) && id.as_bytes()[0] <= b'7')
+}
+
 /// A request checked against its operation, ready to send.
 struct Prepared {
     op: &'static Operation,
@@ -306,8 +315,9 @@ impl EverPlatformClient {
     pub fn new(options: ClientOptions) -> Result<Self, Error> {
         let base = check_base_url(&options.base_url)?;
         let products = ever_connect_contracts::PRODUCTS;
-        if !products.contains(&options.product.as_str()) || !printable(&options.product_version, 64)
-        {
+        let named =
+            products.contains(&options.product.as_str()) || is_app_product(&options.product);
+        if !named || !printable(&options.product_version, 64) {
             return Err(Error::InvalidOptions(
                 "the product and its version name the User-Agent",
             ));

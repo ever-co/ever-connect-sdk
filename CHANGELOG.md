@@ -8,6 +8,13 @@ platform). Versions are released together.
 
 ### Added
 
+- An App names its own product in the `User-Agent`: `userAgentProduct.product` (TypeScript) and
+  `ClientOptions::product` (Rust) accept `app:<app id>` (a canonical ULID), the product the App
+  redeemed its connect code for; anything else that is not a product is still refused before any
+  request. TypeScript also exports `isAppProduct` and the `AppProduct` type.
+- `examples/app-connect`: a minimal App that redeems its connect code (`kind: app`), keeps its key in
+  a private state file and sends heartbeats, tested against the mock platform with every answer
+  checked against the contract, and with an opt-in test against a real API.
 - A tenant link's members (`GET /v1/instances/me/tenant-links/{link}/memberships`, operation
   `instanceListLinkMemberships`, outbound-call row 38): the re-read a product makes after the event
   feed answered `410 resync_required`. TypeScript: `client.instances.tenantLinks.memberships(linkId,
